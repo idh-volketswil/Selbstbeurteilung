@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wochen-Selbstbeurteilung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, ermutigend – für SuS der Sek I
+   IDEA: eine Ampel-Karte zum Ausfüllen am Freitag
+   PICTURE: die Ampel mit Live-Ergebnis + die Auswahlkarten selbst
+   COLOUR and TYPE: Ampelfarben der Schule auf hellem Grau, Navy-Text; Lexend
+   LAYOUT: Kopf mit Ampel, dann 5 Kriterien-Zeilen, Gesamtbild, Reflexion, Lehrperson */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f6f8,#12161d);--card:light-dark(#fff,#1b212b);--ink:light-dark(#26334a,#e6eaf1);--mut:light-dark(#5f6b7d,#9aa5b5);--line:light-dark(#d5dae2,#323b49);
+--g:#477d3e;--y:#e3a237;--o:#df742c;--r:#b83a33;
+--gs:light-dark(#e9f3e6,#1e2d1c);--ys:light-dark(#fff6e0,#33291a);--os:light-dark(#fdf0e2,#36241a);--rs:light-dark(#fcebea,#3a1f1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(28px,4.5vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+p{margin:0}.mut{color:var(--mut)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,.opt:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.lamp{background:#26334a;border-radius:28px;padding:18px;display:grid;gap:12px;justify-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.lamp i{width:64px;height:64px;border-radius:50%;background:#3a4558;opacity:.45;transition:all .3s}
+.lamp i.on{opacity:1;box-shadow:0 0 24px 4px currentColor}
+.lamp .tx{color:#fff;text-align:center;font-size:14px;line-height:1.35}
+.lamp .tx b{display:block;font-size:20px}
+.crit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.crit .q{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:12px 12px 12px 40px;position:relative;font-size:15px;line-height:1.4;background:var(--card);text-align:left;color:var(--ink);font-family:inherit;min-height:44px}
+.opt::before{content:"";position:absolute;left:12px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--c)}
+.opt[aria-pressed=true]{border-color:var(--c);background:var(--s);font-weight:500}
+.opt[aria-pressed=true]::after{content:"✓";position:absolute;right:10px;top:8px;color:var(--c);font-weight:700}
+.g{--c:var(--g);--s:var(--gs)}.y{--c:var(--y);--s:var(--ys)}.o{--c:var(--o);--s:var(--os)}.r{--c:var(--r);--s:var(--rs)}
+.sec{margin-top:40px}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.zone{font:inherit;font-weight:700;color:var(--ink);border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px;cursor:pointer;min-height:52px}
+.zone[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.detail{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;margin-top:16px;background:var(--s);border:1.5px solid var(--c);border-radius:16px;padding:22px}
+.detail .dot{width:110px;height:110px;border-radius:50%;background:var(--c);margin:0 auto 10px}
+.detail .nm{color:var(--c);font-weight:700;font-size:26px;text-align:center}
+.detail .st{text-align:center;font-weight:500;line-height:1.3}
+.detail ul{margin:6px 0 14px;padding-left:20px}
+.detail li::marker{color:var(--c)}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.step b{color:var(--c)}
+.hint{font-size:14px;margin-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.lp{border:2px dashed var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btn{font:inherit;font-weight:500;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer;border:1.5px solid #26334a;background:#26334a;color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+#msg{font-size:14px;align-self:center}
+.miss{color:var(--r);font-size:14px}
+@media(max-width:860px){.opts,.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.head{grid-template-columns:1fr}.lamp{grid-auto-flow:column;align-items:center;border-radius:20px}.lamp i{width:40px;height:40px}.who,.grid2,.opts,.detail{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lamp i{transition:none}}
+@media print{body{background:#fff;color:#000}.bar,.hint{display:none}.crit,.detail,.lp{break-inside:avoid}.opt:not([aria-pressed=true]){opacity:.35}.lamp{print-color-adjust:exact;-webkit-print-color-adjust:exact}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Meine Woche – Selbstbeurteilung</h1>
+      <p class="mut">Schau ehrlich auf deine Woche zurück. Wähle bei jedem Punkt die Karte, die am besten passt. Die Ampel zeigt dir, wo du stehst – und was dein nächster Schritt ist.</p>
+      <div class="who">
+        <label class="f">Name<input id="name" autocomplete="off"></label>
+        <label class="f">Klasse<input id="klasse" autocomplete="off"></label>
+        <label class="f">Woche / Datum<input id="datum" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="lamp" aria-live="polite">
+      <i data-z="3" style="color:var(--r)"></i><i data-z="2" style="color:var(--o)"></i><i data-z="1" style="color:var(--y)"></i><i data-z="0" style="color:var(--g)"></i>
+      <div class="tx" id="lampTx"><b>–</b>noch nicht ausgefüllt</div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>1. So war meine Woche</h2><p class="mut">Fünf Bereiche – pro Bereich genau eine Karte.</p></div>
+  <div id="crits"></div>
+
+  <div class="sec">
+    <h2>2. Meine Gesamteinschätzung</h2>
+    <p class="mut" id="sugg">Sobald du alle fünf Bereiche ausgefüllt hast, erscheint hier ein Vorschlag. Du entscheidest selbst, welche Farbe passt.</p>
+    <div class="zones" id="zones"></div>
+    <div id="detail"></div>
+  </div>
+
+  <div class="sec">
+    <h2>3. Nachdenken und planen</h2>
+    <div class="grid2">
+      <label class="f">Das ist mir diese Woche gut gelungen:<textarea id="gut"></textarea></label>
+      <label class="f">Diese Situation war schwierig – das würde ich nächstes Mal anders machen:<textarea id="anders"></textarea></label>
+      <label class="f">Mein konkretes Ziel für nächste Woche (1 Ziel):<textarea id="ziel"></textarea></label>
+      <label class="f">Daran merkt meine Lehrperson, dass ich mein Ziel erreiche:<textarea id="merkt"></textarea></label>
+    </div>
+  </div>
+
+  <div class="lp">
+    <h2>4. Rückmeldung der Lehrperson</h2>
+    <p class="mut">Wird von der Lehrperson ausgefüllt. Der Entscheid zur Teilnahme an den Abschlussausflügen wird gemeinsam besprochen.</p>
+    <div class="zones" id="lpzones"></div>
+    <label class="f" style="margin-top:14px">Kommentar / Vereinbarung<textarea id="lpkom"></textarea></label>
+  </div>
+
+  <div class="bar">
+    <button class="btn" id="copy">Zusammenfassung kopieren</button>
+    <button class="btn alt" id="print">Drucken / als PDF</button>
+    <button class="btn alt" id="reset">Neu beginnen</button>
+    <span id="msg" class="mut"></span>
+  </div>
+</div>
+
+<script>
+{
+const Z=[
+ {k:'g',n:'GRÜN',t:'Teilnahme an den Abschlussausflügen möglich',l:['Du hältst Abmachungen zuverlässig ein.','Du gehst respektvoll mit anderen und mit Material um.','Du arbeitest mit und übernimmst Verantwortung.','Du löst Konflikte fair oder holst rechtzeitig Hilfe.'],s:'Beibehalten, Vorbild sein und andere positiv unterstützen.'},
+ {k:'y',n:'GELB',t:'Teilnahme weiterhin realistisch',l:['Du zeigst meistens passendes Verhalten.','Abmachungen werden vereinzelt nicht eingehalten.','Es gab einzelne Störungen oder respektlose Momente.','Du nimmst Rückmeldungen an und zeigst Bereitschaft.'],s:'Wähle 1 konkretes Ziel und zeige während der nächsten Phase zuverlässig Fortschritt.'},
+ {k:'o',n:'ORANGE',t:'Teilnahme ist gefährdet',l:['Regeln oder Abmachungen werden wiederholt verletzt.','Dein Verhalten beeinträchtigt Lernen oder Gemeinschaft.','Rückmeldungen führen noch nicht zu stabiler Veränderung.','Es braucht eine verbindliche Vereinbarung.'],s:'Zielvereinbarung einhalten, Unterstützung nutzen und die Veränderung sichtbar machen.'},
+ {k:'r',n:'ROT',t:'Keine Teilnahme an den Abschlussausflügen',l:['Schwerwiegende oder wiederholte Regelverletzungen liegen vor.','Sicherheit, Respekt oder Gemeinschaft wurden deutlich beeinträchtigt.','Vereinbarte Verbesserungen wurden nicht umgesetzt.','Der Entscheid wird nachvollziehbar besprochen und dokumentiert.'],s:'Verantwortung übernehmen und mit der Lehrperson einen realistischen Wiedergutmachungs- und Entwicklungsweg klären.'}];
+const C=[
+ {id:'abm',q:'Abmachungen und Regeln',o:['Ich habe Abmachungen und Regeln zuverlässig eingehalten.','Ich habe Abmachungen meistens eingehalten – vereinzelt nicht.','Ich habe Regeln oder Abmachungen mehrmals verletzt.','Ich habe Regeln schwer oder immer wieder verletzt.']},
+ {id:'res',q:'Respekt gegenüber Menschen und Material',o:['Ich bin respektvoll mit anderen und mit Material umgegangen.','Es gab einzelne respektlose Momente.','Mein Verhalten hat andere oder die Gemeinschaft mehrmals belastet.','Sicherheit oder Respekt wurden durch mein Verhalten deutlich verletzt.']},
+ {id:'mit',q:'Mitarbeit und Verantwortung',o:['Ich habe mitgearbeitet und Verantwortung übernommen.','Ich habe meistens mitgearbeitet, es gab einzelne Störungen.','Mein Verhalten hat das Lernen (meines oder das anderer) beeinträchtigt.','Ich habe kaum mitgearbeitet oder den Unterricht stark gestört.']},
+ {id:'kon',q:'Umgang mit Konflikten',o:['Ich habe Konflikte fair gelöst oder rechtzeitig Hilfe geholt.','Meistens fair – manchmal habe ich zu spät Hilfe geholt.','Konflikte sind eskaliert, ohne dass ich Hilfe geholt habe.','Durch Konflikte wurden Sicherheit oder Gemeinschaft deutlich beeinträchtigt.']},
+ {id:'rue',q:'Umgang mit Rückmeldungen',o:['Ich setze Rückmeldungen um und bin ein Vorbild für andere.','Ich nehme Rückmeldungen an und zeige Bereitschaft.','Rückmeldungen haben bei mir noch nicht zu stabiler Veränderung geführt.','Vereinbarte Verbesserungen habe ich nicht umgesetzt.']}];
+const keys=['g','y','o','r'];
+const S={a:{},zone:null,lp:null,f:{}};
+const fields=['name','klasse','datum','gut','anders','ziel','merkt','lpkom'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='wochen-selbstbeurteilung-v1';
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+$('crits').innerHTML=C.map((c,i)=>`<div class="crit"><div class="q"><h2 style="font-size:18px">${i+1}. ${c.q}</h2><span class="mut" style="font-size:14px" id="st-${c.id}"></span></div>
+<div class="opts" role="group" aria-label="${c.q}">${c.o.map((t,j)=>`<button type="button" class="opt ${keys[j]}" data-c="${c.id}" data-v="${j}" aria-pressed="false">${t}</button>`).join('')}</div></div>`).join('');
+const zoneBtns=(id,attr)=>Z.map((z,j)=>`<button type="button" class="zone ${z.k}" data-${attr}="${j}" aria-pressed="false">${z.n}</button>`).join('');
+$('zones').innerHTML=zoneBtns('zones','z');
+$('lpzones').innerHTML=zoneBtns('lpzones','l');
+
+function suggest(){
+  const v=C.map(c=>S.a[c.id]);
+  if(v.some(x=>x==null))return null;
+  let s=Math.round(v.reduce((a,b)=>a+b,0)/v.length);
+  const bad=v.filter(x=>x>=2).length;
+  if(v.includes(3))s=Math.max(s,2);
+  if(bad>=2)s=Math.max(s,2);
+  if(v.filter(x=>x===3).length>=2)s=3;
+  return s;
+}
+function render(){
+  document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',S.a[b.dataset.c]===+b.dataset.v));
+  C.forEach(c=>$('st-'+c.id).textContent=S.a[c.id]==null?'noch offen':'');
+  const sg=suggest(),done=C.filter(c=>S.a[c.id]!=null).length;
+  $('sugg').innerHTML=sg==null?`Sobald du alle fünf Bereiche ausgefüllt hast (${done}/5), erscheint hier ein Vorschlag. Du entscheidest selbst, welche Farbe passt.`
+   :`Vorschlag aus deinen Antworten: <b style="color:var(--${Z[sg].k})">${Z[sg].n}</b>. Wähle die Farbe, die für dich am ehrlichsten passt.`;
+  const z=S.zone!=null?S.zone:sg;
+  document.querySelectorAll('[data-z]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',S.zone===+b.dataset.z)});
+  document.querySelectorAll('.lamp i').forEach(i=>i.classList.toggle('on',z===+i.dataset.z));
+  $('lampTx').innerHTML=z==null?'<b>–</b>noch nicht ausgefüllt':`<b>${Z[z].n}</b>${Z[z].t}${S.zone==null?'<br><span style="opacity:.7">(Vorschlag)</span>':''}`;
+  $('detail').innerHTML=z==null?'':`<div class="detail ${Z[z].k}"><div><div class="dot"></div><div class="nm">${Z[z].n}</div><div class="st">${Z[z].t}</div></div>
+   <div><h2 style="font-size:19px">Woran erkennt man diesen Bereich?</h2><ul>${Z[z].l.map(x=>`<li>${x}</li>`).join('')}</ul>
+   <div class="step"><b>Mein nächster Schritt:</b> ${Z[z].s}</div></div></div>`;
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',S.lp===+b.dataset.l));
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('.opt');if(o){S.a[o.dataset.c]=+o.dataset.v}
+  const z=e.target.closest('button[data-z]');if(z){S.zone=S.zone===+z.dataset.z?null:+z.dataset.z}
+  const l=e.target.closest('button[data-l]');if(l){S.lp=S.lp===+l.dataset.l?null:+l.dataset.l}
+  if(o||z||l){save();render()}
+});
+fields.forEach(f=>{const el=$(f);el.value=S.f[f]||'';el.addEventListener('input',()=>{S.f[f]=el.value;save()})});
+
+function summary(){
+  const g=f=>(S.f[f]||'').trim()||'–';
+  const z=S.zone!=null?S.zone:suggest();
+  return [`Selbstbeurteilung – ${g('name')} (${g('klasse')}), ${g('datum')}`,'',
+   ...C.map(c=>`• ${c.q}: ${S.a[c.id]==null?'–':Z[S.a[c.id]].n+' – '+c.o[S.a[c.id]]}`),'',
+   `Meine Gesamteinschätzung: ${z==null?'–':Z[z].n+' – '+Z[z].t}`,
+   z==null?'':`Mein nächster Schritt: ${Z[z].s}`,'',
+   `Gut gelungen: ${g('gut')}`,`Anders machen: ${g('anders')}`,`Ziel nächste Woche: ${g('ziel')}`,`Daran merkt man es: ${g('merkt')}`,'',
+   `Lehrperson: ${S.lp==null?'–':Z[S.lp].n}`,`Kommentar: ${g('lpkom')}`].join('\n');
+}
+const msg=t=>{$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',4000)};
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(summary());msg('Kopiert – jetzt in Teams oder OneNote einfügen.')}
+  catch(e){msg('Kopieren nicht möglich. Bitte Screenshot machen.')}
+});
+$('print').addEventListener('click',()=>{try{window.print()}catch(e){msg('Drucken geht hier nicht – öffne die Seite in Safari oder mach einen Screenshot.')}});
+let armed=false;
+$('reset').addEventListener('click',()=>{
+  if(!armed){armed=true;$('reset').textContent='Wirklich alles löschen?';setTimeout(()=>{armed=false;$('reset').textContent='Neu beginnen'},3000);return}
+  S.a={};S.zone=null;S.lp=null;S.f={};fields.forEach(f=>$(f).value='');save();render();armed=false;$('reset').textContent='Neu beginnen';msg('Alles zurückgesetzt.');
+});
+render();
+}
+</script>
+</body>
+</html>
